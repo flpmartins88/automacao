@@ -16,20 +16,19 @@ class ExceptionHandler {
     private val log = LoggerFactory.getLogger(automation.item.rest.ExceptionHandler::class.java)
 
     @ExceptionHandler(ServerWebInputException::class)
-    fun handleBaseException(exception: ServerWebInputException): ResponseEntity<Errors> {
-        log.error("Erro de validação", exception)
+    fun handleServerWebInputException(exception: ServerWebInputException): ResponseEntity<Errors> {
+        log.error("Invalid request body", exception)
 
-        val message = when(exception.statusCode) {
+        val message = when (exception.statusCode) {
             HttpStatus.BAD_REQUEST -> "invalid body"
-            else -> exception.reason
+            else -> exception.reason ?: "invalid request"
         }
 
-        val errors = Errors(listOf(
-            Error(exception.statusCode.value().toString(), message)
-        ))
+        val errors = Errors(
+            listOf(Error(exception.statusCode.value().toString(), message))
+        )
 
-        return ResponseEntity(errors, HttpStatus.NOT_FOUND)
-
+        return ResponseEntity.status(exception.statusCode).body(errors)
     }
 
     @ExceptionHandler(WebExchangeBindException::class)
@@ -40,19 +39,22 @@ class ExceptionHandler {
 
     @ExceptionHandler(MethodNotAllowedException::class)
     fun methodNotAllowedException(exception: MethodNotAllowedException): ResponseEntity<Errors> {
-        return ResponseEntity(Errors(listOf(Error(exception.httpMethod, exception.message))), HttpStatus.METHOD_NOT_ALLOWED)
+        return ResponseEntity(
+            Errors(listOf(Error(exception.httpMethod.toString(), exception.message))),
+            HttpStatus.METHOD_NOT_ALLOWED
+        )
     }
 
     @ExceptionHandler(ItemNotFoundException::class)
-    fun itemNotFound(exception: ItemNotFoundException) =
-        ResponseEntity.status(HttpStatus.NOT_FOUND).body("Item '${exception.id}' not found")
-    
+    fun itemNotFound(exception: ItemNotFoundException): ResponseEntity<Errors> =
+        ResponseEntity.status(HttpStatus.NOT_FOUND)
+            .body(Errors(listOf(Error("id", "Item '${exception.id}' not found"))))
+
     @ExceptionHandler(Exception::class)
     fun handleAll(exception: Exception): ResponseEntity<Void> {
         log.error("Uncategorized error", exception)
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build()
     }
-
 }
 
 data class Error(val code: String?, val message: String?)

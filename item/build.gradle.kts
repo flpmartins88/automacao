@@ -31,7 +31,7 @@ dependencies {
     implementation("io.projectreactor.kotlin:reactor-kotlin-extensions")
     implementation("org.springframework.kafka:spring-kafka")
 
-    implementation(group = "io.confluent", name = "kafka-avro-serializer", version = "7.2.1") {
+    implementation(group = "io.confluent", name = "kafka-avro-serializer", version = "7.3.3") {
         exclude(group = "org.slf4j")
         exclude(group = "log4j")
     }

@@ -9,16 +9,16 @@ spring:
   kafka:
     bootstrap-servers: localhost:9092
     producer:
+      key-serializer: org.apache.kafka.common.serialization.LongSerializer
       value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
-      key-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
     consumer:
       enable-auto-commit: false
       group-id: item-service
-      value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
       client-id: 1
+      key-deserializer: org.apache.kafka.common.serialization.LongDeserializer
+      value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
       properties:
         specific.avro.reader: true
-      key-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
     listener:
       ack-mode: manual
     properties:
@@ -26,4 +26,14 @@ spring:
 
 events:
   item: item
+
+outbox:
+  enabled: true
+  poll-interval-ms: 1000
+  batch-size: 50
+  max-attempts: 5
+  base-backoff-ms: 1000
+  lease-seconds: 30
+  retention-days: 7
+  cleanup-cron: "0 0 3 * * *"
 

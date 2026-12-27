@@ -9,8 +9,21 @@ spring:
 
   kafka:
     bootstrap-servers: ${spring.embedded.kafka.brokers}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.LongSerializer
+      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
     properties:
       schema.registry.url: mock://testUrl
+
+events:
+  item: item
+
+outbox:
+  enabled: false
+  max-attempts: 3
+  base-backoff-ms: 1000
+  lease-seconds: 30
+  retention-days: 7
 
 #logging:
 #  level:
