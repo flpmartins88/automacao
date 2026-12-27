@@ -13,7 +13,7 @@ class DockerPlugin : Plugin<Project> {
                 println("Creating dockerfile")
                 val folder = project.layout.buildDirectory.get().asFile
                 File(folder, "Dockerfile").writeText("""
-                    FROM amazoncorretto:22-alpine
+                    FROM amazoncorretto:21-alpine
 
                     COPY libs/${project.name}.jar /automation/app.jar
                     ENTRYPOINT ["java","-jar","/automation/app.jar"]
